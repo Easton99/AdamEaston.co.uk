@@ -297,12 +297,15 @@ hr {
   color: var(--muted);
 }
 
-.tag.python { border-color: #3776AB; color: #3776AB; }
-.tag.react  { border-color: #61DAFB; color: #61DAFB; }
-.tag.ollama { border-color: var(--green); color: var(--green); }
-.tag.supabase { border-color: var(--green); color: var(--green); }
-.tag.windows { border-color: var(--purple); color: #A78BFA; }
-.tag.pwa    { border-color: var(--yellow); color: var(--yellow); }
+.tag.python     { border-color: #3776AB; color: #3776AB; }
+.tag.react      { border-color: #61DAFB; color: #61DAFB; }
+.tag.ollama     { border-color: var(--green); color: var(--green); }
+.tag.supabase   { border-color: var(--green); color: var(--green); }
+.tag.windows    { border-color: var(--purple); color: #A78BFA; }
+.tag.pwa        { border-color: var(--yellow); color: var(--yellow); }
+.tag.typescript { border-color: #3178C6; color: #3178C6; }
+.tag.discord    { border-color: #5865F2; color: #8B96F8; }
+.tag.sqlite     { border-color: var(--orange); color: var(--orange); }
 
 .project-card-footer {
   display: flex;
