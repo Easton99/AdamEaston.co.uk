@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Setting up a personal VPS — Adam Easton Devlog</title>
+  <meta name="description" content="How I set up a general-purpose personal VPS on OVHcloud — Docker, Caddy, Tailscale, and a clean foundation for running whatever I feel like.">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>" />
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">adam<span>.</span>dev</a>
+    <button class="hamburger" id="hamburger">☰</button>
+    <div class="nav-links">
+      <a href="/projects/">Projects</a>
+      <a href="/blog/">Devlog</a>
+      <a href="/about.html">About</a>
+      <a href="https://github.com/Easton99" target="_blank" class="nav-gh">GitHub ↗</a>
+    </div>
+  </div>
+</nav>
+
+<div class="page-narrow">
+
+  <div class="post-header">
+    <div class="post-meta">
+      <span>August 2026</span>
+      <span>Infrastructure</span>
+      <span>Docker · Caddy · Tailscale · Ubuntu</span>
+    </div>
+    <h1>Setting up a personal VPS — a foundation for everything</h1>
+    <p class="post-lead">I've been wanting a proper server I actually own and control for a while. Not a managed platform, not someone else's abstraction — a real Linux box I can do whatever I want with. So I got one.</p>
+  </div>
+
+  <div class="post-body">
+
+    <h2>Why a VPS</h2>
+
+    <p>I have a lot of project ideas that need somewhere to live. Discord bots, web apps, game servers, APIs, databases — all of it currently either doesn't exist or is scattered across free tiers and my local machine. I wanted to consolidate onto something I control, that's always on, and that can grow with whatever I decide to build.</p>
+
+    <p>I also just wanted to get better at server administration. Running things locally behind a home router isn't the same as managing a real server with real security concerns. Time to learn properly.</p>
+
+    <h2>The server</h2>
+
+    <p>I went with OVHcloud. UK datacenter, good specs for the price, no traffic limits. The machine has 8 vCores, 24 GB of RAM, and 200 GB of NVMe storage — significantly more than I need right now, but I wanted headroom to run multiple things at once without them fighting for resources. Game servers in particular can be greedy.</p>
+
+    <p>OS is Ubuntu 24.04 LTS. Not a controversial choice. LTS means five years of security updates, great package support, and no surprises. I want to be bored by the operating system.</p>
+
+    <h2>The stack</h2>
+
+    <p>Rather than picking tools as I go and ending up with a mess, I decided upfront what the server's foundation would look like. Three things underpin everything:</p>
+
+    <h3>Docker</h3>
+
+    <p>Every service that can run in a container, will. Docker lets me isolate applications from each other and from the OS, manage dependencies without them conflicting, and tear things down and rebuild them cleanly. It also means moving workloads around later is straightforward — a Compose file and a volume backup is basically everything you need.</p>
+
+    <p>I installed Docker Engine from Docker's official repository rather than Ubuntu's package — Ubuntu's version lags significantly behind. Alongside it: Docker Compose (the modern plugin version, not the old standalone binary), Buildx for multi-platform builds if I ever need it.</p>
+
+    <p>One gotcha worth mentioning: Docker manipulates iptables directly to handle container port forwarding, which means it can bypass the host firewall if you're not careful. I set up a fix for this — containers that expose ports to the internet have to do it intentionally, not accidentally.</p>
+
+    <h3>Caddy</h3>
+
+    <p>Caddy is the reverse proxy that handles all public web traffic. When a request comes in for <code>hipphamster.net</code> or any subdomain, Caddy receives it and routes it to whatever service is running behind the scenes.</p>
+
+    <p>The reason I picked Caddy over Nginx or Apache is automatic HTTPS. You write a domain name in a config file, Caddy gets a Let's Encrypt certificate for it, handles renewal, and serves HTTPS — no manual cert management, no cron jobs, no forgetting to renew. This is how it should work and I'm glad someone built it this way.</p>
+
+    <pre><code># The whole config to serve a Docker app over HTTPS
+app.hipphamster.net {
+    reverse_proxy localhost:8080
+}</code></pre>
+
+    <p>That's genuinely it. Caddy figures out the rest.</p>
+
+    <h3>Tailscale</h3>
+
+    <p>Not everything should be on the public internet. Databases, admin panels, internal dashboards — these are things I want to access from my own devices but that have no business being reachable by anyone else.</p>
+
+    <p>Tailscale creates a private network across all my devices. The VPS joins my Tailnet and gets a private IP that only my enrolled devices can reach. No open ports, no VPN configuration, no certificates to manage — it just works. When I eventually run SQL Server on this machine, it'll be accessible from my PC but invisible from the outside.</p>
+
+    <div class="callout">
+      The combination of Caddy (public) and Tailscale (private) means there's a clean line between what's intentionally public and what isn't. Public services go through Caddy. Private services listen only on the Tailscale interface.
+    </div>
+
+    <h2>Security baseline</h2>
+
+    <p>I'm not going to go into specifics here — that would defeat the point — but the general approach:</p>
+
+    <ul>
+      <li>SSH is key-only. Password authentication is disabled.</li>
+      <li>Root login over SSH is disabled.</li>
+      <li>UFW handles the host firewall. The only public ports are SSH, HTTP, and HTTPS.</li>
+      <li>Fail2ban watches for repeated failed logins and bans offending IPs automatically.</li>
+      <li>Unattended-upgrades runs daily security patches. Auto-reboot is off — I'll reboot intentionally after kernel updates.</li>
+    </ul>
+
+    <p>None of this is exotic. It's just the standard stuff done properly. Most compromised servers got that way because someone skipped a step that took five minutes.</p>
+
+    <h2>Directory structure</h2>
+
+    <p>I set up a consistent directory layout under <code>/srv/</code> before deploying anything:</p>
+
+    <pre><code>/srv/
+├── apps/        general applications
+├── compose/     Docker Compose projects
+├── databases/   database volumes and data
+├── games/       game server files
+├── websites/    static sites
+└── backups/     local backup staging</code></pre>
+
+    <p>The goal is that nothing ends up scattered across home directories. Every service has a predictable home. <code>/srv/compose/myapp/</code> has the Compose file; <code>/srv/databases/myapp/</code> has the data. Easy to find, easy to back up.</p>
+
+    <h2>The domain</h2>
+
+    <p>I pointed <code>hipphamster.net</code> at the server. It's not used for anything else so it made sense to give it to the VPS. When I deploy something worth showing, it gets a subdomain — <code>app.hipphamster.net</code>, <code>mc.hipphamster.net</code>, whatever makes sense. Adding a new subdomain is two steps: A record in the DNS panel, one new block in the Caddyfile.</p>
+
+    <h2>What's next</h2>
+
+    <p>The foundation is done. What goes on it is the interesting part. The short list includes a Minecraft server (modded, probably), SQL Server for local dev work accessible via Tailscale, and a few web projects that have been living on my local machine for too long.</p>
+
+    <p>The nice thing about having built this cleanly is that deploying something new is mostly just writing a Compose file. The hard infrastructure work is already done.</p>
+
+    <hr>
+
+    <div style="display: flex; gap: 12px; flex-wrap: wrap; padding-top: 8px;">
+      <a href="/blog/" class="btn btn-ghost">← Back to devlog</a>
+    </div>
+
+  </div>
+
+</div>
+
+<footer>
+  <p>Built by Adam Easton &mdash; <a href="https://github.com/Easton99" target="_blank">GitHub</a></p>
+</footer>
+
+<script src="../assets/js/site.js"></script>
+</body>
+</html>
