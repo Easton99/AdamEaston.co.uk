@@ -179,6 +179,57 @@
     </div>
   </div>
 
+  <!-- ── VPS Dashboard ─────────────────────────────────────── -->
+  <div id="vps-dashboard" style="background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 36px; margin-bottom: 24px;">
+    <div style="display: flex; align-items: flex-start; gap: 20px; flex-wrap: wrap;">
+      <div style="font-size: 56px; line-height: 1;">🖥️</div>
+      <div style="flex: 1; min-width: 240px;">
+        <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px;">
+          <h2 style="font-size: 28px; font-weight: 700; margin: 0;">VPS Dashboard</h2>
+          <span style="font-family: 'Space Mono', monospace; font-size: 11px; background: #10B98120; border: 1px solid #10B981; color: #10B981; padding: 2px 10px; border-radius: 20px;">Active</span>
+        </div>
+        <p style="color: var(--muted); font-size: 16px; margin-bottom: 20px;">A self-hosted web dashboard for managing a personal VPS. Game server control, resource monitoring, an AI assistant, anomaly detection, and capacity forecasting — built because no off-the-shelf tool did exactly what I wanted.</p>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-bottom: 24px;">
+          <div style="background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 14px;">
+            <p style="font-family: 'Space Mono', monospace; font-size: 10px; color: var(--orange); margin-bottom: 4px;">FRAMEWORK</p>
+            <p style="margin: 0; font-size: 14px;">Next.js 16 (App Router)</p>
+          </div>
+          <div style="background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 14px;">
+            <p style="font-family: 'Space Mono', monospace; font-size: 10px; color: var(--orange); margin-bottom: 4px;">DATABASE</p>
+            <p style="margin: 0; font-size: 14px;">SQLite + Drizzle ORM</p>
+          </div>
+          <div style="background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 14px;">
+            <p style="font-family: 'Space Mono', monospace; font-size: 10px; color: var(--orange); margin-bottom: 4px;">DEPLOYMENT</p>
+            <p style="margin: 0; font-size: 14px;">Docker (self-hosted VPS)</p>
+          </div>
+          <div style="background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 14px;">
+            <p style="font-family: 'Space Mono', monospace; font-size: 10px; color: var(--orange); margin-bottom: 4px;">AI</p>
+            <p style="margin: 0; font-size: 14px;">Gemini Flash (via OpenAI compat.)</p>
+          </div>
+        </div>
+
+        <h3 style="font-size: 16px; color: var(--text); margin-bottom: 12px; font-family: 'Space Grotesk', sans-serif;">What it does</h3>
+        <ul style="color: var(--muted); font-size: 14px; margin-bottom: 24px;">
+          <li>AI assistant with tool use — start/stop game servers, check disk, query the audit log, run diagnostics, and set alerts in plain English</li>
+          <li>Game server management for CS2, Palworld, Project Zomboid, Terraria, Minecraft, and Valheim — live log streaming, console, scheduled restarts</li>
+          <li>Real-time resource charts — CPU, memory, and disk history with 1h/6h/24h/7d time ranges, powered by Recharts</li>
+          <li>Statistical anomaly detection — z-score analysis against a time-of-day baseline; unusual spikes fire a Discord DM with a 2-hour cooldown per metric</li>
+          <li>Capacity forecasting — linear regression over 7 days of disk data, overlaid on the resource chart with a "full in N days" badge</li>
+          <li>Self-healing crash recovery — detects unexpected game server exits, restarts automatically, and logs the event to the audit log</li>
+          <li>Notification center — unified feed of anomalies, crashes, restarts, and backup failures with an unread badge in the header</li>
+          <li>Weekly AI-written health digest delivered via Discord DM every Monday morning</li>
+          <li>DNS record viewer, Docker container control, full audit log with action history</li>
+        </ul>
+
+        <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
+          <a href="/blog/vps.html" class="btn btn-ghost">Read the devlog →</a>
+          <span style="font-family: 'Space Mono', monospace; font-size: 12px; color: var(--muted);">🔒 Private repo</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div style="text-align: center; padding: 40px 0 80px; color: var(--muted); font-family: 'Space Mono', monospace; font-size: 13px;">
     // more things coming. probably.
   </div>

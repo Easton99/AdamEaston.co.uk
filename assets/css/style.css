@@ -308,6 +308,8 @@ hr {
 .tag.typescript { border-color: #3178C6; color: #3178C6; }
 .tag.discord    { border-color: #5865F2; color: #8B96F8; }
 .tag.sqlite     { border-color: var(--orange); color: var(--orange); }
+.tag.nextjs     { border-color: #e2e8f0; color: #e2e8f0; }
+.tag.docker     { border-color: #2496ED; color: #2496ED; }
 
 .project-card-footer {
   display: flex;
